@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: a house cat formally resigns in one line."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+LETTER = (
+    "I resign effective immediately: the dawn yowling was overtime, "
+    "the tuna was a pay cut, and the litter box breached my contract."
+)
 
-TEXT = 'I hereby resign effective immediately: after years of unpaid emotional support, my performance review was a closed bathroom door and the wrong tuna.'
+
+def validate(line: str) -> str:
+    """Enforce the resignation form: one line, at most 25 words."""
+    if "\n" in line.strip():
+        raise ValueError("resignation must be a single line")
+    if len(line.split()) > 25:
+        raise ValueError("resignation must fit in 25 words")
+    if "resign" not in line.lower():
+        raise ValueError("resignation should actually resign")
+    if not line.endswith("."):
+        raise ValueError("resignation should end like a formal memo")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(LETTER)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
